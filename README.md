@@ -4,21 +4,27 @@ A **Retrieval-Augmented Generation (RAG)** system for **extracting, validating, 
 
 This project focuses on **evidence-grounded reasoning**, avoiding hallucinations by grounding all outputs in retrieved academic text.
 
+## Application Preview
+
+![Application Dashboard](Screenshots/Image 1.png)
+
+![Evidence Extraction Results](Screenshots/Image 2.png)
+
 ---
 
 ## 🚀 What This Project Does
 
-Given a **comparative research question** (for example, *“Does online learning improve academic performance compared to face-to-face learning?”*), the system:
+Given a **comparative research question**, the system:
 
-1. Parses the question into a structured comparison  
-2. Retrieves evidence-rich chunks from uploaded research papers  
-3. Extracts explicit claims from each paper  
-4. Filters out non-result or descriptive claims  
-5. Validates claims against the provided evidence  
-6. Summarizes and ranks claims by relevance  
-7. Returns paper-wise ranked comparative evidence  
+1. Parses the question into a structured comparison.
+2. Retrieves relevant evidence from uploaded research papers.
+3. Extracts evidence-backed claims independently from each paper.
+4. Validates claims against their corresponding supporting evidence.
+5. Summarizes validated claims.
+6. Ranks claims by relevance to the research question.
+7. Returns the top three claims per paper with comparative visualizations.
 
-All outputs remain **traceable to source text**.
+The system maintains paper-wise evidence and supporting passages to make generated findings traceable to their original sources.
 
 ---
 
@@ -36,27 +42,53 @@ This system separates **retrieval, extraction, validation, and ranking** to ensu
 ## 🏗️ System Architecture
 
 ```text
-
-User Question
-↓
-Query Parser (LLM)
-↓
-Evidence-Biased Retrieval (Sentence Transformers)
-↓
-Claim Extraction (LLM)
-↓
-Result-Only Filtering (Rule-based)
-↓
-Claim Validation (LLM)
-↓
+User Research Question
+        |
+        v
+Structured Query Parsing (Groq LLM)
+        |
+        v
+Hybrid Evidence Retrieval
+(E5 Embeddings + FAISS + BM25)
+        |
+        v
+Per-Paper Claim Extraction (LLM)
+        |
+        v
+Evidence-Based Claim Validation (LLM)
+        |
+        v
 Claim Summarization (LLM)
-↓
-Claim Ranking (LLM)
+        |
+        v
+Relevance-Based Claim Ranking (LLM)
+        |
+        v
+Comparative Evidence Results
 
 ```
+---
+
+## Key Implementations
+
+- Implemented hybrid retrieval using E5 semantic embeddings, FAISS-based vector similarity, BM25 keyword scoring, and evidence-likelihood weighting, with embedding caching.
+- Integrated LangChain PromptTemplates for prompt management and RunnableSequence-based orchestration of query parsing, retrieval, and claim extraction.
+- Implemented evidence-based claim validation, summarization, and relevance ranking, with structured JSON outputs and fallback claim extraction.
+
+---
+
+## 🛠️ Technology Stack
+
+- **Backend:** Python, FastAPI, LangServe
+- **LLM:** Groq API (`openai/gpt-oss-20b`)
+- **Embeddings:** Sentence Transformers (`intfloat/e5-small-v2`)
+- **Retrieval:** FAISS, BM25
+- **Orchestration:** LangChain
+- **Data Processing:** NumPy, Pandas, PyPDF
+
+---
 
 ## 📁 Project Structure
-
 
 ```text
 
@@ -99,29 +131,8 @@ RAG_PROJECT/
 └── README.md
 
 ```
----
-
-## 🧪 Evaluation (Overview)
-
-The system has been evaluated using manually curated comparative questions and expected claim sets to verify:
-
-- Claim relevance  
-- Evidence faithfulness  
-- Comparative correctness  
 
 ---
-
-## 🧠 Embedding Model & Performance Notes
-
-This system uses the **`intfloat/e5-small-v2`** sentence embedding model for retrieval.
-
-### Why this model was chosen
-- Designed specifically for **information retrieval**
-- Strong performance on semantic similarity tasks
-
-### Design Tradeoff
-- This project intentionally prioritizes **retrieval accuracy and evidence faithfulness** over raw speed.
-- Latency is driven by a multi-stage, evidence-grounded design involving multiple LLM calls per query to ensure domain-agnostic claim extraction, validation, and ranking.
 
 ## 🔒 Environment Variables
 
@@ -131,6 +142,7 @@ The backend requires the following environment variable:
 GROQ_API_KEY=your_api_key_here
 
 ```
+---
 
 ## ▶️ Running Locally
 
@@ -147,8 +159,10 @@ cd frontend
 npm install 
 npm run dev
 ```
+---
 
 ## 📜 License
 
-This project is for educational and research purposes.
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for details.
 

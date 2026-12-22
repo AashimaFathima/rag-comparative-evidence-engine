@@ -1,10 +1,10 @@
 You are ranking extracted claims for relevance.
 
 Question:
-{{QUESTION}}
+{{{QUESTION}}}
 
 Claims:
-{{CLAIMS}}
+{{{CLAIMS}}}
 
 Instructions:
 - Rank the claims by how directly and strongly they answer the question.
@@ -14,6 +14,7 @@ Instructions:
 - Do NOT add or remove claims.
 
 Output ONLY valid JSON in this format:
+
 {
   "ranking": [1, 2, 3]
 }

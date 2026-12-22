@@ -1,71 +1,161 @@
+
 import json
-from groq import Groq
-from dotenv import load_dotenv
-import os
+import logging
 
-load_dotenv()
+from langchain_core.prompts import PromptTemplate
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-MODEL_NAME = "llama-3.1-8b-instant"
-client = Groq(api_key=GROQ_API_KEY)
+from pipeline.groq_utils import (
+    MODEL_NAME,
+    create_chat_completion
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _safe_json_load(raw: str):
+
+    if not isinstance(raw, str):
+        return None
+
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else None
+
+    except (json.JSONDecodeError, TypeError):
+
+        start = raw.find("{")
+        end = raw.rfind("}")
+
+        if start == -1 or end < start:
+            return None
+
+        try:
+            parsed = json.loads(raw[start:end + 1])
+            return parsed if isinstance(parsed, dict) else None
+
+        except (json.JSONDecodeError, TypeError):
+            return None
 
 
 def rank_claims(
     question: str,
     claims: list,
-    prompt_template: str
+    prompt_template: str,
+    paper_id: str = "unknown"
 ) -> list:
+
     """
-    Rank claims by relevance to the question.
-    Guarantees LLM-extracted claims ('explicit') are ranked ABOVE fallback claims
+    Rank all claims together by relevance.
+
+    On LLM failure or invalid ranking,
+    preserve original ordering.
     """
 
-    if len(claims) <= 1:
+    if not claims or len(claims) <= 1:
         return claims
 
-    # --- 1. Separate by provenance ---
-    explicit_claims = [c for c in claims if c.get("source") == "explicit"]
-    fallback_claims = [c for c in claims if c.get("source") != "explicit"]
+    claims_block = "\n".join(
+        f"{index + 1}. {claim.get('claim', '')}"
+        for index, claim in enumerate(claims)
+    )
 
-    def _rank_with_llm(claim_group):
-        if len(claim_group) <= 1:
-            return claim_group
+    ranking_prompt = PromptTemplate.from_template(
+        template=prompt_template,
+        template_format="mustache"
+    )
 
-        claims_block = []
-        for i, c in enumerate(claim_group):
-            claims_block.append(f"{i+1}. {c.get('claim')}")
+    formatted_prompt = ranking_prompt.format(
+        QUESTION=question,
+        CLAIMS=claims_block
+    )
 
-        prompt = (
-            prompt_template
-            .replace("{{QUESTION}}", question)
-            .replace("{{CLAIMS}}", "\n".join(claims_block))
-        )
+    prompt = formatted_prompt + f"""
 
-        completion = client.chat.completions.create(
+RANKING INSTRUCTIONS:
+
+Rank all {len(claims)} claims by relevance to the research question.
+
+Return every original claim index exactly once.
+Use 1-based indexing.
+Do not create, remove or modify claims.
+
+Return ONLY valid JSON in this format:
+
+{{
+    "ranking": [2, 1, 3]
+}}
+"""
+
+    try:
+
+        completion = create_chat_completion(
+            stage=f"claim_ranking:{paper_id}",
             model=MODEL_NAME,
-            messages=[{"role": "user", "content": prompt}],
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Rank every supplied claim by relevance "
+                        "to the research question. Preserve all "
+                        "original claim indices exactly once."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
             temperature=0,
-            max_tokens=120
+            max_tokens=200,
+            reasoning_effort="low",
+            response_format={
+                "type": "json_object"
+            }
         )
 
-        raw = completion.choices[0].message.content.strip()
+        choice = completion.choices[0]
+        raw = choice.message.content or ""
 
-        s = raw.find("{")
-        e = raw.rfind("}") + 1
-        if s == -1 or e == -1:
-            return claim_group  
+        if choice.finish_reason == "length":
+            raise ValueError("Ranking response was truncated")
 
-        try:
-            parsed = json.loads(raw[s:e])
-            order = parsed.get("ranking", [])
-            return [claim_group[i-1] for i in order if 1 <= i <= len(claim_group)]
-        except Exception:
-            return claim_group
+        parsed = _safe_json_load(raw)
 
-    # --- 2. Rank each group independently ---
-    ranked_explicit = _rank_with_llm(explicit_claims)
-    ranked_fallback = _rank_with_llm(fallback_claims)
+        if parsed is None:
+            raise ValueError("Malformed ranking JSON")
 
-    # --- 3. Combine (explicit ALWAYS first) ---
-    return ranked_explicit + ranked_fallback
+        order = parsed.get("ranking")
 
+        expected = list(range(1, len(claims) + 1))
+
+        if (
+            not isinstance(order, list)
+            or any(type(index) is not int for index in order)
+            or sorted(order) != expected
+        ):
+
+            raise ValueError(
+                "Ranking must contain every original index exactly once"
+            )
+
+        ranked_claims = [
+            claims[index - 1]
+            for index in order
+        ]
+
+        logger.info(
+            "Ranking successful for %s: %d claims",
+            paper_id,
+            len(ranked_claims)
+        )
+
+        return ranked_claims
+
+    except Exception:
+
+        logger.exception(
+            "Ranking failed for %s. Preserving original order.",
+            paper_id
+        )
+
+        return claims

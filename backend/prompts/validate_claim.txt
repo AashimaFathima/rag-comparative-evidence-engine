@@ -65,16 +65,16 @@ INPUT
 --------------------------------------------------
 
 User Question:
-{{QUESTION}}
+{{{QUESTION}}}
 
 Structured Query:
-{{STRUCTURED_QUERY}}
+{{{STRUCTURED_QUERY}}}
 
 Claim:
-{{CLAIM}}
+{{{CLAIM}}}
 
 Evidence:
-{{EVIDENCE}}
+{{{EVIDENCE}}}
 
 --------------------------------------------------
 OUTPUT (STRICT JSON ONLY)

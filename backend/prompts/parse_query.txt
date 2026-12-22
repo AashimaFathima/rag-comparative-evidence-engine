@@ -118,4 +118,4 @@ JSON format:
 }
 
 User question:
-{{USER_QUESTION}}
+{{{USER_QUESTION}}}

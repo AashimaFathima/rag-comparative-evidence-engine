@@ -84,12 +84,12 @@ STRICT RULES
 INPUT
 --------------------------------------------------
 
-Model A: {{MODEL_A}}
-Model B: {{MODEL_B}}
-Task: {{TASK}}
+Model A: {{{MODEL_A}}}
+Model B: {{{MODEL_B}}}
+Task: {{{TASK}}}
 
 Retrieved text (from ONE paper only):
-{{RETRIEVED_CHUNKS}}
+{{{RETRIEVED_CHUNKS}}}
 
 --------------------------------------------------
 OUTPUT (STRICT JSON ONLY)
