@@ -1,18 +1,16 @@
-# 📚 RAG Comparative Evidence Engine
+## 📚 RAG Comparative Evidence Engine
 
 A **Retrieval-Augmented Generation (RAG)** system for **extracting, validating, and ranking comparative evidence from research papers** in response to analytical research questions.
 
 This project focuses on **evidence-grounded reasoning**, avoiding hallucinations by grounding all outputs in retrieved academic text.
 
-## Application Preview
+### Application Preview
 
-![Application Dashboard](Screenshots/Image 1.png)
+![Application Dashboard](Screenshots/Image%201.png)
 
-![Evidence Extraction Results](Screenshots/Image 2.png)
+![Evidence Extraction Results](Screenshots/Image%202.png)
 
----
-
-## 🚀 What This Project Does
+### 🚀 What This Project Does
 
 Given a **comparative research question**, the system:
 
@@ -26,9 +24,7 @@ Given a **comparative research question**, the system:
 
 The system maintains paper-wise evidence and supporting passages to make generated findings traceable to their original sources.
 
----
-
-## 🧠 Motivation
+### 🧠 Motivation
 
 Large language models often:
 - Hallucinate facts  
@@ -37,9 +33,7 @@ Large language models often:
 
 This system separates **retrieval, extraction, validation, and ranking** to ensure that responses remain evidence-based and inspectable.
 
----
-
-## 🏗️ System Architecture
+### 🏗️ System Architecture
 
 ```text
 User Research Question
@@ -67,17 +61,14 @@ Relevance-Based Claim Ranking (LLM)
 Comparative Evidence Results
 
 ```
----
 
-## Key Implementations
+### Key Implementations
 
 - Implemented hybrid retrieval using E5 semantic embeddings, FAISS-based vector similarity, BM25 keyword scoring, and evidence-likelihood weighting, with embedding caching.
 - Integrated LangChain PromptTemplates for prompt management and RunnableSequence-based orchestration of query parsing, retrieval, and claim extraction.
 - Implemented evidence-based claim validation, summarization, and relevance ranking, with structured JSON outputs and fallback claim extraction.
 
----
-
-## 🛠️ Technology Stack
+### 🛠️ Technology Stack
 
 - **Backend:** Python, FastAPI, LangServe
 - **LLM:** Groq API (`openai/gpt-oss-20b`)
@@ -86,9 +77,7 @@ Comparative Evidence Results
 - **Orchestration:** LangChain
 - **Data Processing:** NumPy, Pandas, PyPDF
 
----
-
-## 📁 Project Structure
+### 📁 Project Structure
 
 ```text
 
@@ -131,10 +120,7 @@ RAG_PROJECT/
 └── README.md
 
 ```
-
----
-
-## 🔒 Environment Variables
+### 🔒 Environment Variables
 
 The backend requires the following environment variable:
 
@@ -142,9 +128,8 @@ The backend requires the following environment variable:
 GROQ_API_KEY=your_api_key_here
 
 ```
----
 
-## ▶️ Running Locally
+### ▶️ Running Locally
 
 Backend 
 ```text
@@ -159,9 +144,8 @@ cd frontend
 npm install 
 npm run dev
 ```
----
 
-## 📜 License
+### 📜 License
 
 This project is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for details.
